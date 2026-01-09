@@ -1,21 +1,26 @@
 from typing import Union
-from nonebot import get_driver
+
+from nonebot import get_driver, require
+from nonebot.adapters.onebot.v11 import (
+    Bot,
+    GroupMessageEvent,
+    MessageSegment,
+    PrivateMessageEvent,
+)
 from nonebot.log import logger
-from nonebot.adapters.onebot.v11 import Bot, GroupMessageEvent, PrivateMessageEvent, MessageSegment
-from nonebot.plugin import PluginMetadata, on_message
 from nonebot.matcher import Matcher
-from nonebot import require
+from nonebot.plugin import PluginMetadata, on_message
 
 require("nonebot_plugin_alconna")
-from nonebot_plugin_alconna import on_alconna, AlconnaMatcher, Args, Match
 from arclet.alconna import Alconna, CommandMeta
+from nonebot_plugin_alconna import AlconnaMatcher, Args, Match, on_alconna
 
 from .config import get_config
 from .models import parse_github_url
 from .service import GitHubCardService
 
 __plugin_meta__ = PluginMetadata(
-    name="githubcard",
+    name="github解析",
     description="检测GitHub仓库链接并自动发送卡片信息，支持仓库、Issue、Pull Request、Release",
     usage="自动识别消息中的GitHub链接并发送对应的卡片图片，支持：仓库、Issue、Pull Request、Release",
     type="application",
@@ -43,8 +48,8 @@ github_cmd = on_alconna(
         meta=CommandMeta(
             description="GitHub链接卡片生成",
             usage="github <GitHub链接>",
-            example="github https://github.com/nonebot/nonebot2"
-        )
+            example="github https://github.com/nonebot/nonebot2",
+        ),
     )
 )
 
@@ -52,7 +57,8 @@ github_cmd = on_alconna(
 async def extract_github_urls(message: str) -> list[str]:
     """从消息中提取GitHub URL"""
     import re
-    pattern = r'https?://github\.com/[^\s]+'
+
+    pattern = r"https?://github\.com/[^\s]+"
     return re.findall(pattern, message)
 
 
@@ -81,9 +87,7 @@ async def process_github_url(url: str, matcher: Matcher) -> bool:
 
 @github_auto.handle()
 async def handle_github_auto(
-    bot: Bot,
-    event: Union[GroupMessageEvent, PrivateMessageEvent],
-    matcher: Matcher
+    bot: Bot, event: GroupMessageEvent | PrivateMessageEvent, matcher: Matcher
 ) -> None:
     """自动处理消息中的GitHub链接"""
     message_text = event.get_message().extract_plain_text()
@@ -106,9 +110,9 @@ async def handle_github_auto(
 @github_cmd.handle()
 async def handle_github_cmd(
     bot: Bot,
-    event: Union[GroupMessageEvent, PrivateMessageEvent],
+    event: GroupMessageEvent | PrivateMessageEvent,
     matcher: AlconnaMatcher,
-    url: Match[str]
+    url: Match[str],
 ) -> None:
     """处理GitHub命令"""
     if url.available:
@@ -117,4 +121,3 @@ async def handle_github_cmd(
             await matcher.send("获取GitHub信息失败")
     else:
         await matcher.send("请提供有效的GitHub链接")
-    
