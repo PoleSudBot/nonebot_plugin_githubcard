@@ -22,14 +22,18 @@ from .service import GitHubCardService
 __plugin_meta__ = PluginMetadata(
     name="github解析",
     description="检测GitHub仓库链接并自动发送卡片信息，支持仓库、Issue、Pull Request、Release",
-    usage="自动识别消息中的GitHub链接并发送对应的卡片图片，支持：仓库、Issue、Pull Request、Release",
+    usage="""
+## 🐙 GitHub卡片
+
+- **github [用户名/仓库名]** - 获取该 GitHub 仓库或用户的信息卡图
+""".strip(),
     type="application",
     homepage="https://github.com/ElainaFanBoy/nonebot_plugin_githubcard",
     supported_adapters={"~onebot.v11"},
     extra={
-        "unique_name": "githubcard",
         "author": "Nanako <demo0929@vip.qq.com>",
         "version": "0.4.1",
+        "menu_type": "一些工具",
     },
 )
 
